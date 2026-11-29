@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<meta name="theme-color" content="#534AB7">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇩🇪</text></svg>">
+<title>Deutsch — мой тренажёр</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#22201c;--muted:#6f6a62;--line:#e8e3da;--accent:#534AB7;--accent-bg:#EEEDFE;--ok:#3B6D11;--ok-bg:#EAF3DE;--bad:#A32D2D;--bad-bg:#FCEBEB;--warm:#854F0B;--warm-bg:#FAEEDA;--der:#185FA5;--die:#993556;--das:#3B6D11}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1917;--card:#24221f;--ink:#ece8e1;--muted:#a39d93;--line:#38352f;--accent:#AFA9EC;--accent-bg:#2e2a55;--ok:#97C459;--ok-bg:#24320f;--bad:#F09595;--bad-bg:#3d1a1a;--warm:#EF9F27;--warm-bg:#3a2a10;--der:#85B7EB;--die:#ED93B1;--das:#97C459}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:24px;font-weight:600;margin:0}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+.sub{color:var(--muted);font-size:14px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.metric .lbl{font-size:13px;color:var(--muted)}
+.metric .val{font-size:28px;font-weight:600;line-height:1.2}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+button{font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#1a1917}}
+input[type=text],select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=text]{flex:1;min-width:200px;font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.der{color:var(--der)}.die{color:var(--die)}.das{color:var(--das)}
+.task{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.task:last-child{border-bottom:none}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--warm-bg);color:var(--warm);white-space:nowrap;height:fit-content}
+.pat{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
+.pat b{color:var(--bad);font-weight:600}
+#play{display:none}
+.prompt{font-size:26px;font-weight:600;margin:4px 0 2px}
+.hint{font-size:13px;color:var(--muted);min-height:20px}
+.fb{min-height:70px;margin-top:12px}
+.fb .t{font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.answer{font-size:22px;margin-top:2px}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts button{text-align:left;font-size:17px;padding:12px 16px}
+.opts button.right{background:var(--ok-bg);border-color:var(--ok)}
+.opts button.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.arts button{font-size:20px;min-width:90px;font-weight:600}
+.hist{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:10px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.hist span{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.hist span.goal{background:var(--ok)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:13px;padding:6px 10px;border-radius:999px;border:1px dashed var(--line);color:var(--muted)}
+.badge.on{border-style:solid;background:var(--accent-bg);color:var(--accent);border-color:transparent}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;transition:all .3s;pointer-events:none;z-index:10;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.goalmsg{background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 16px;font-weight:600;display:none}
+.kap{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.combo{font-size:13px;color:var(--warm);font-weight:600;min-height:20px}
+@media (max-width:600px){main{padding:16px 12px 40px}h1{font-size:20px}.card{padding:14px}.g4{grid-template-columns:1fr 1fr;gap:10px}.metric .val{font-size:22px}.prompt{font-size:22px}input[type=text]{min-width:0;width:100%;font-size:18px}#copy{width:100%}.arts button{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between;margin-bottom:18px">
+    <div>
+      <h1 id="hello">Hallo, Lisa!</h1>
+      <div class="sub" id="motto"></div>
+    </div>
+    <button id="copy" title="Скопировать сводку и вставить в чат Стефании">📋 Сводка для Стефании</button>
+  </div>
+
+  <div class="goalmsg" id="goalmsg"></div>
+
+  <div class="grid g4" style="margin:16px 0">
+    <div class="card metric"><div class="lbl">Серия дней 🔥</div><div class="val" id="m-streak">0</div><div class="sub" id="m-streak2"></div></div>
+    <div class="card metric"><div class="lbl">Сегодня</div><div class="val" id="m-today">0 / 20</div><div class="bar" style="margin-top:8px"><i id="m-todaybar" style="width:0"></i></div></div>
+    <div class="card metric"><div class="lbl">Выучено слов</div><div class="val" id="m-learned">0</div><div class="sub" id="m-learned2"></div></div>
+    <div class="card metric"><div class="lbl">Точность за 7 дней</div><div class="val" id="m-acc">—</div><div class="sub" id="m-acc2"></div></div>
+  </div>
+
+  <div class="card" id="play" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between">
+      <span class="sub" id="p-title"></span>
+      <span class="sub" id="p-prog"></span>
+    </div>
+    <div class="bar" style="margin:8px 0 14px"><i id="p-bar" style="width:0"></i></div>
+    <div id="p-body"></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <span class="combo" id="combo"></span>
+      <button id="p-stop">Закончить</button>
+    </div>
+  </div>
+
+  <div class="grid g2" id="home">
+    <div class="card">
+      <h2>Тренироваться</h2>
+      <div class="grid" style="gap:10px">
+        <button class="primary" id="b-smart">⭐ Тренировка дня · 20 слов</button>
+        <button id="b-art">🎨 Артикли: der / die / das</button>
+        <button id="b-mist">🧠 Мои ошибки (к экзамену)</button>
+        <div class="row">
+          <select id="kap-sel"></select>
+          <button id="b-kap" style="flex:1">Слова этого Kapitel</button>
+        </div>
+        <label class="row sub"><input type="checkbox" id="opt" checked> Артикль писать не обязательно</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Мои задания</h2>
+      <div id="tasks"></div>
+      <div class="sub" id="tasks-upd" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Последние 14 дней</h2>
+      <div class="hist" id="hist"></div>
+      <div class="sub" style="margin-top:6px">Зелёный столбик = цель дня выполнена</div>
+    </div>
+
+    <div class="card">
+      <h2>Над чем работаю (база ошибок)</h2>
+      <div id="patterns"></div>
+    </div>
+
+    <div class="card">
+      <h2>Прогресс по Kapitel</h2>
+      <div id="kaps"></div>
+      <div class="sub" style="margin-top:6px">Слово «выучено», когда ответила правильно 3 раза с перерывами</div>
+    </div>
+
+    <div class="card">
+      <h2>Награды</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const D = window.DATA, KEY = "deutschTrainer.v1", GOAL = 20;
+const INTERVALS = [0, 1, 2, 4, 8, 16, 32];
+const PRAISE = ["Super!", "Toll!", "Prima!", "Sehr gut!", "Klasse!", "Wunderbar!", "Genau!", "Perfekt!", "Spitze!", "Richtig!"];
+const MOTTOS = ["Каждый день по чуть-чуть — и немецкий станет твоим.", "Маленький шаг сегодня лучше большого «потом».", "Ошибка — это просто следующее слово, которое ты выучишь.", "Ты уже знаешь больше, чем вчера.", "Langsam, aber sicher — медленно, но верно.", "Übung macht den Meister — без практики нет мастера."];
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("sv-SE");
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv-SE"); };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
+
+let S = JSON.parse(localStorage.getItem(KEY) || "null") || { words: {}, days: {}, mist: {}, bestCombo: 0, badges: {} };
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+const WORDS = [];
+for (const [k, list] of Object.entries(D.chapters)) for (const c of list) WORDS.push({ ...c, k: +k, id: k + "|" + c.de });
+const CUR = D.tasks.current_kapitel;
+
+const art = /^(der|die|das) /i;
+const isNoun = de => /^(der|die|das) /.test(de);
+const norm = s => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[.,?!«»"]/g, "").replace(/\s+/g, " ").trim();
+const keys = de => de.split(" – ")[0].replace(/\s*\([^)]*\)/g, "").split(" / ").map(x => x.trim()).filter(Boolean);
+const spoken = de => keys(de)[0];
+const color = s => s.replace(/\b(der|die|das)\b/g, m => `<span class="${m}">${m}</span>`);
+function lev(a, b) { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }
+function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; u.rate = .85; speechSynthesis.speak(u); } catch (e) {} }
+function toast(t, ms = 1800) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms); }
+
+function day() { const d = today(); return S.days[d] || (S.days[d] = { n: 0, ok: 0 }); }
+function streak() { let n = 0, d = today(); if (!(S.days[d]?.n >= GOAL)) d = addDays(d, -1); while (S.days[d]?.n >= GOAL) { n++; d = addDays(d, -1); } return n; }
+const learned = w => (S.words[w.id]?.box || 0) >= 3;
+
+function record(ok) { const d = day(); d.n++; if (ok) d.ok++; save(); if (d.n === GOAL) { toast("🎉 Цель дня выполнена! Ты молодец!", 3000); } checkBadges(); }
+function updWord(w, result) {
+  const s = S.words[w.id] || (S.words[w.id] = { box: 0, due: today(), r: 0, w: 0 });
+  if (result === "ok") { s.r++; s.box = Math.min(s.box + 1, 6); s.due = addDays(today(), INTERVALS[s.box]); }
+  else if (result === "typo") { s.r++; s.due = addDays(today(), 1); }
+  else { s.w++; s.box = Math.max(1, Math.floor(s.box / 2)); s.due = today(); }
+  save();
+}
+
+const BADGES = [
+  ["first", "Первый шаг", () => Object.keys(S.days).length > 0],
+  ["goal1", "Цель дня", () => Object.values(S.days).some(d => d.n >= GOAL)],
+  ["s3", "3 дня подряд", () => streak() >= 3],
+  ["s7", "Неделя без пропусков", () => streak() >= 7],
+  ["s14", "2 недели подряд", () => streak() >= 14],
+  ["c10", "10 подряд без ошибок", () => S.bestCombo >= 10],
+  ["c25", "25 подряд без ошибок", () => S.bestCombo >= 25],
+  ["l50", "50 слов выучено", () => WORDS.filter(learned).length >= 50],
+  ["l150", "150 слов выучено", () => WORDS.filter(learned).length >= 150],
+  ["l500", "500 слов выучено", () => WORDS.filter(learned).length >= 500],
+  ["k11", "Kapitel 11 наполовину", () => { const k = WORDS.filter(w => w.k === CUR); return k.filter(learned).length >= k.length / 2; }],
+  ["mist", "10 ошибок исправлено", () => Object.values(S.mist).filter(v => v >= 2).length >= 10],
+];
+function checkBadges() { for (const [id, name, f] of BADGES) if (!S.badges[id] && f()) { S.badges[id] = today(); save(); setTimeout(() => toast("🏅 Новая награда: " + name, 3000), 1900); } }
+
+// ---------- dashboard ----------
+function render() {
+  const d = S.days[today()] || { n: 0, ok: 0 };
+  $("motto").textContent = pick(MOTTOS);
+  const st = streak();
+  $("m-streak").textContent = st;
+  $("m-streak2").textContent = st ? (d.n >= GOAL ? "сегодня засчитан ✓" : "сделай цель дня, чтобы продолжить") : "начни сегодня!";
+  $("m-today").textContent = `${d.n} / ${GOAL}`;
+  $("m-todaybar").style.width = Math.min(100, d.n / GOAL * 100) + "%";
+  const L = WORDS.filter(learned).length;
+  $("m-learned").textContent = L;
+  $("m-learned2").textContent = `из ${WORDS.length} во всех Kapitel`;
+  let n7 = 0, o7 = 0; for (let i = 0; i < 7; i++) { const x = S.days[addDays(today(), -i)]; if (x) { n7 += x.n; o7 += x.ok; } }
+  $("m-acc").textContent = n7 ? Math.round(o7 / n7 * 100) + "%" : "—";
+  $("m-acc2").textContent = n7 ? `${n7} ответов за неделю` : "пока нет ответов";
+  const gm = $("goalmsg");
+  if (d.n >= GOAL) { gm.style.display = "block"; gm.textContent = `🎉 Цель дня выполнена: ${d.n} ответов, ${Math.round(d.ok / d.n * 100)}% правильно. Ты молодец! Можно ещё — каждый ответ закрепляет слова.`; }
+  else gm.style.display = "none";
+  $("tasks").innerHTML = D.tasks.tasks.map(t => `<div class="task"><span class="tag">${t.kind}</span><div>${t.text}${t.note ? `<div class="sub">${t.note}</div>` : ""}</div></div>`).join("") || `<div class="sub">Открытых заданий нет 🎉</div>`;
+  $("tasks-upd").textContent = `Обновлено Стефанией: ${D.tasks.updated}`;
+  let h = ""; const mx = Math.max(GOAL, ...Array.from({ length: 14 }, (_, i) => S.days[addDays(today(), -i)]?.n || 0));
+  for (let i = 13; i >= 0; i--) { const dd = addDays(today(), -i), x = S.days[dd]?.n || 0; h += `<div title="${dd}: ${x}"><span class="${x >= GOAL ? "goal" : ""}" style="height:${Math.round(x / mx * 80)}px"></span>${+dd.slice(8)}</div>`; }
+  $("hist").innerHTML = h;
+  $("patterns").innerHTML = D.patterns.slice(0, 5).map(p => `<div class="pat"><span>${p.name}</span><b>${p.count}</b></div>`).join("") + `<div class="sub" style="margin-top:6px">Тренажёр «Мои ошибки» помогает их закрыть</div>`;
+  $("kaps").innerHTML = Object.keys(D.chapters).map(Number).sort((a, b) => b - a).map(k => { const ws = WORDS.filter(w => w.k === k), l = ws.filter(learned).length; return `<div class="kap"><span>Kapitel ${k}</span><div class="bar"><i style="width:${l / ws.length * 100}%"></i></div><span class="sub">${l}/${ws.length}</span></div>`; }).join("");
+  $("badges").innerHTML = BADGES.map(([id, name]) => `<span class="badge ${S.badges[id] ? "on" : ""}">${S.badges[id] ? "🏅 " : ""}${name}</span>`).join("");
+  $("kap-sel").innerHTML = Object.keys(D.chapters).map(Number).sort((a, b) => b - a).map(k => `<option value="${k}">Kapitel ${k}</option>`).join("");
+}
+
+// ---------- sessions ----------
+let Q = [], qi = 0, sOk = 0, combo = 0, sMiss = [], sTitle = "", answered = false;
+function start(title, items) {
+  if (!items.length) { toast("Здесь пока нечего тренировать"); return; }
+  Q = items; qi = 0; sOk = 0; combo = 0; sMiss = []; sTitle = title;
+  $("play").style.display = "block"; $("p-title").textContent = title; $("combo").textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" }); show();
+}
+function smartSet(n = 20) {
+  const t = today(), due = WORDS.filter(w => S.words[w.id] && S.words[w.id].due <= t).sort((a, b) => (S.words[a.id].box - S.words[b.id].box) || (b.k - a.k));
+  const fresh = WORDS.filter(w => !S.words[w.id]).sort((a, b) => b.k - a.k || Math.random() - .5);
+  const set = due.slice(0, Math.ceil(n * .6)); for (const w of fresh) { if (set.length >= n) break; if (w.k >= CUR - 1) set.push(w); }
+  for (const w of [...due, ...fresh]) { if (set.length >= n) break; if (!set.includes(w)) set.push(w); }
+  return shuffle(set.slice(0, n)).map(w => ({ type: "word", w }));
+}
+$("b-smart").onclick = () => start("Тренировка дня", smartSet());
+$("b-kap").onclick = () => { const k = +$("kap-sel").value; const ws = WORDS.filter(w => w.k === k).sort((a, b) => (S.words[a.id]?.box || 0) - (S.words[b.id]?.box || 0) || Math.random() - .5); start("Kapitel " + k, shuffle(ws.slice(0, 15)).map(w => ({ type: "word", w }))); };
+$("b-art").onclick = () => { const ns = WORDS.filter(w => isNoun(w.de) && w.k >= CUR - 2).sort((a, b) => (S.words[a.id]?.box || 0) - (S.words[b.id]?.box || 0) || Math.random() - .5); start("Артикли", shuffle(ns.slice(0, 20)).map(w => ({ type: "art", w }))); };
+$("b-mist").onclick = () => { const ms = D.mistakes.map((m, i) => ({ ...m, i })).sort((a, b) => (S.mist[a.i] || 0) - (S.mist[b.i] || 0) || Math.random() - .5); start("Мои ошибки", shuffle(ms.slice(0, 10)).map(m => ({ type: "mist", m }))); };
+$("p-stop").onclick = finish;
+
+function show() {
+  answered = false;
+  const q = Q[qi]; $("p-prog").textContent = `${qi + 1} / ${Q.length} · верно ${sOk}`; $("p-bar").style.width = (qi / Q.length * 100) + "%";
+  const B = $("p-body");
+  if (q.type === "word") {
+    const opt = $("opt").checked, w = q.w;
+    B.innerHTML = `<div class="sub">Kapitel ${w.k}${w.topic ? " · " + w.topic : ""}</div><div class="prompt">${w.ru}</div>
+      <div class="hint">${isNoun(w.de) ? (opt ? "Существительное — артикль по желанию" : "Существительное — напиши с артиклем") : (w.de.includes(" – ") ? "Глагол — хватит инфинитива" : "")}</div>
+      <div class="row" style="margin-top:10px"><input type="text" id="ans" placeholder="по-немецки…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" id="chk">Проверить</button><button id="skip">Не знаю</button></div>
+      <div class="fb" id="fb"></div>`;
+    $("ans").focus(); $("chk").onclick = () => checkWord(false); $("skip").onclick = () => checkWord(true);
+    $("ans").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); answered ? next() : checkWord(false); } };
+  } else if (q.type === "art") {
+    const bare = keys(q.w.de)[0].replace(art, "");
+    B.innerHTML = `<div class="sub">Kapitel ${q.w.k} · ${q.w.ru}</div><div class="prompt">___ ${bare}</div><div class="row arts" style="margin-top:14px">${["der", "die", "das"].map(a => `<button data-a="${a}" class="${a}">${a}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.querySelectorAll("[data-a]").forEach(b => b.onclick = () => checkArt(b.dataset.a));
+  } else {
+    const m = q.m, strip = s => s.replace(/\s*\([^)]*\)\s*$/, "");
+    const gloss = (m.right.match(/\(([^)]*[а-яё][^)]*)\)\s*$/i) || [])[1];
+    const opts = shuffle([{ t: strip(m.right), ok: true }, { t: strip(m.wrong), ok: false }]);
+    B.innerHTML = `<div class="sub">${m.section}</div><div class="prompt" style="font-size:20px">${gloss && !/\s/.test(strip(m.wrong)) ? `Как правильно: «${gloss}»?` : "Какой вариант правильный?"}</div>
+      <div class="opts">${opts.map((o, i) => `<button data-i="${i}">${o.t}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+    B.querySelectorAll("[data-i]").forEach(b => b.onclick = () => checkMist(b, opts[+b.dataset.i].ok, B));
+  }
+}
+function praise(ok) {
+  if (ok) { sOk++; combo++; if (combo > S.bestCombo) { S.bestCombo = combo; save(); } } else combo = 0;
+  $("combo").textContent = combo >= 3 ? `🔥 ${combo} подряд!` : "";
+  if (ok && [5, 10, 15, 20, 30].includes(combo)) toast(`🔥 ${combo} правильных подряд! ${pick(PRAISE)}`);
+  record(ok);
+}
+function nextBtn() { return `<button id="nx" class="primary" style="margin-top:10px">Дальше →</button>`; }
+function bindNext() { const b = $("nx"); if (b) { b.onclick = next; b.focus(); } }
+function checkWord(skip) {
+  if (answered) return next();
+  const w = Q[qi].w, a = $("ans").value.trim(), opt = $("opt").checked;
+  if (!skip && !a) { $("fb").innerHTML = `<span class="bad sub">Сначала напиши ответ 🙂</span>`; return; }
+  const ks = keys(w.de), hasArt = art.test(a), bareA = norm(a.replace(art, "")), bareK = ks.map(k => norm(k.replace(art, "")));
+  let res = "bad", msg = "";
+  if (!skip) {
+    if (ks.some(k => norm(k) === norm(a))) res = "ok";
+    else if (bareK.includes(bareA)) { if (!isNoun(w.de)) res = "ok"; else if (hasArt) msg = "Слово верно, а артикль другой — посмотри на цвет"; else if (opt) res = "ok"; else msg = "Слово верно, добавь артикль"; }
+    else if (bareK.some(k => k.length > 4 && lev(k, bareA) <= 1)) res = "typo";
+  }
+  answered = true; updWord(w, res); praise(res !== "bad"); if (res === "bad") sMiss.push(w.de);
+  const full = `<div class="answer">${color(w.de)}</div>`;
+  $("fb").innerHTML = res === "ok" ? `<div class="t ok">✓ ${pick(PRAISE)}</div>${full}${nextBtn()}`
+    : res === "typo" ? `<div class="t ok">✓ Почти идеально — одна буква. Засчитано!</div>${full}${nextBtn()}`
+    : `<div class="t bad">${skip ? "Не страшно — запомни:" : (msg || "Почти! Правильно так:")}</div>${full}<div class="sub">Это слово вернётся скоро, и ты его узнаешь 💪</div>${nextBtn()}`;
+  speak(spoken(w.de)); bindNext();
+}
+function checkArt(a) {
+  if (answered) return;
+  const w = Q[qi].w, right = w.de.match(art)[1].toLowerCase(), ok = a === right;
+  answered = true; updWord(w, ok ? "ok" : "bad"); praise(ok); if (!ok) sMiss.push(w.de);
+  $("fb").innerHTML = `<div class="t ${ok ? "ok" : "bad"}">${ok ? "✓ " + pick(PRAISE) : "Не совсем — правильно:"}</div><div class="answer">${color(w.de)}</div>${nextBtn()}`;
+  speak(spoken(w.de)); bindNext();
+}
+function checkMist(btn, ok, B) {
+  if (answered) return;
+  const m = Q[qi].m; answered = true;
+  B.querySelectorAll("[data-i]").forEach(b => b.classList.add(b === btn ? (ok ? "right" : "wrong") : (ok ? "" : "right")));
+  S.mist[m.i] = ok ? (S.mist[m.i] || 0) + 1 : 0; save(); praise(ok); if (!ok) sMiss.push(m.right);
+  $("fb").innerHTML = `<div class="t ${ok ? "ok" : "bad"}">${ok ? "✓ " + pick(PRAISE) + (S.mist[m.i] >= 2 ? " Эта ошибка закрыта ✅" : "") : "Это была ловушка 🙂"}</div><div style="margin-top:6px">${color(m.right)}</div>${m.why ? `<div class="sub">${m.why}</div>` : ""}${m.rule ? `<div class="sub" style="margin-top:4px">${m.rule}</div>` : ""}${nextBtn()}`;
+  speak(m.right.replace(/\s*\([^)]*\)/g, "")); bindNext();
+}
+function next() { if (qi < Q.length - 1) { qi++; show(); } else finish(); }
+function finish() {
+  const done = qi + (answered ? 1 : 0), pct = done ? Math.round(sOk / done * 100) : 0;
+  const msg = pct >= 90 ? "Великолепно! 🌟" : pct >= 70 ? "Очень хорошо! 💪" : pct >= 50 ? "Хорошая работа — ты двигаешься вперёд! 🌱" : "Ты тренируешься, и это главное. Трудные слова вернутся, и в следующий раз будет легче 💛";
+  $("p-bar").style.width = "100%";
+  $("p-body").innerHTML = `<div class="prompt">${msg}</div><p>${sTitle}: <b>${sOk} из ${done}</b> правильно. Лучшая серия: ${S.bestCombo} подряд.</p>
+    ${sMiss.length ? `<p class="sub">Повторить: ${sMiss.map(color).join(", ")}</p>` : ""}
+    <div class="row">${sMiss.length && Q[0].type !== "mist" ? `<button class="primary" id="again">Повторить ошибки</button>` : ""}<button id="home-b">На главную</button></div>`;
+  $("combo").textContent = "";
+  if ($("again")) $("again").onclick = () => { const ids = new Set(sMiss); start("Повтор", shuffle(Q.filter(q => q.w && ids.has(q.w.de)).map(q => ({ ...q })))); };
+  $("home-b").onclick = () => { $("play").style.display = "none"; render(); };
+  render();
+}
+
+$("copy").onclick = async () => {
+  const d = S.days[today()] || { n: 0, ok: 0 };
+  const weak = Object.entries(S.words).filter(([, s]) => s.w > s.r).sort((a, b) => b[1].w - a[1].w).slice(0, 10).map(([id]) => id.split("|")[1].split(" – ")[0]);
+  const txt = `Мой тренажёр: сегодня ${d.n} ответов (${d.n ? Math.round(d.ok / d.n * 100) : 0}% верно), серия ${streak()} дн., выучено ${WORDS.filter(learned).length} слов. Трудные слова: ${weak.join(", ") || "нет"}.`;
+  try { await navigator.clipboard.writeText(txt); toast("Скопировано — вставь в чат Стефании"); } catch (e) { prompt("Скопируй текст:", txt); }
+};
+const h = new Date().getHours(); $("hello").textContent = (h < 12 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend") + ", Lisa!";
+render(); checkBadges();
+</script>
+</body>
+</html>
